@@ -478,12 +478,13 @@ function makeDb(){
 const ref=p=>({set:d=>fetch('/set',{method:'POST',body:JSON.stringify({p,d})}).then(()=>{}),
 onSnapshot(cb){const es=new EventSource('/sub?k=doc&p='+encodeURIComponent(p));es.onmessage=m=>{const d=JSON.parse(m.data);cb({id:p.split('/').pop(),exists:!!d,data:()=>d||undefined})};return()=>es.close()}});
 return{doc:ref,collection:p=>({onSnapshot(cb){const es=new EventSource('/sub?k=col&p='+encodeURIComponent(p));es.onmessage=m=>{cb({docs:JSON.parse(m.data).map(([id,d])=>({id,data:()=>d}))})};return()=>es.close()}})}}
-let AC=null,snd=true,lastB='',tool='#000',arr={},warn='',db,S={},ins=[],role,code,me={},pid;
+let AC=null,snd=true,lastB='',tool='#000',arr={},warn='',db,S={},ins=[],role,code,me={},pid,roomPending=false,exitConfirm=false;
 try{pid=localStorage.pid}catch(e){}
 if(!pid){pid='p'+Math.random().toString(36).slice(2,8);try{localStorage.pid=pid}catch(e){}}
 const players=()=>ins.filter(x=>x.name);
 const W=async o=>{S={...S,...o};render();await db.doc('rooms/'+code).set(JSON.parse(JSON.stringify(S)))};
 const save=()=>{if(rdFlag)me.rd=1;render();db.doc('rooms/'+code+'/inputs/'+pid).set(JSON.parse(JSON.stringify(me)))};
+function readRoom(c){return new Promise((resolve,reject)=>{const es=new EventSource('/sub?k=doc&p='+encodeURIComponent('rooms/'+c));const timer=setTimeout(()=>{es.close();reject(Error('timeout'))},8000);es.onmessage=e=>{clearTimeout(timer);es.close();try{resolve(JSON.parse(e.data))}catch(err){reject(err)}};es.onerror=()=>{clearTimeout(timer);es.close();reject(Error('connection'))}})}
 
 function land(){return `<h1 class=logo>Хаос<br>Пати</h1><p class=mu>Много игр · один экран · все телефоны</p>
 <button class=nx data-a=create>Создать комнату (главный экран)</button><h2>или</h2>
@@ -515,6 +516,8 @@ else if(ph==='vote'){h+=`<div class=big>${im(S.pr)}</div>`;
  else if(ph==='reveal')h+=`<div class=big>${im(S.pr)}</div>`+S.res.map(r=>`<div class="rw ${r.ok?'ok':''}" style="--p:${Math.round(100*r.n/Math.max(1,...S.res.map(z=>z.n)))}%"><span>${im(r.t)}${r.by?` — <i>${esc(r.by)}</i>`:''}${r.ok?' · '+(S.game==='spy'?'ШПИОН':S.game==='tapr'?'ЛУЧШИЙ':k==='mt'?'СОВПАЛО':S.game==='tl'?'ЭТО ЛОЖЬ':k==='l'?'ПРАВДА':'ВЕРНО'):''}</span><b>${r.n}</b></div>`).join('')+(S.ex&&isQz(G[S.game])?exHost():'')+(Object.values(S.gn||{}).some(v=>v>0)?'<h2>Очки за раунд</h2><div class=chips>'+Object.entries(S.gn).filter(z=>z[1]>0).sort((a,b)=>b[1]-a[1]).map(([id,p])=>`<span>${esc(S.pl[id])} +${p}</span>`).join('')+'</div>':'')+'<h2>Очки</h2>'+board()+'<button class=nx data-a=adv>Дальше</button>';
  else h+='<h2>Итоги</h2>'+(S.game==='alias'?`<p>${esc(S.al.msg)}</p>`:'')+podium()+board()+'<button class=nx data-a=menu>В меню игр</button>';
 }
+if(!['lobby','rules','end'].includes(ph))h+='<button data-a=askexit>Выйти из игры</button>';
+if(exitConfirm)h+='<div class=modal><div><h2>Выйти из игры?</h2><p>Все набранные очки сгорят. Вы уверены?</p><button class=nx data-a=cancelExit>Остаться</button><button data-a=confirmExit>Выйти и сбросить очки</button></div></div>';
 return h}
 
 function playerView(){
@@ -689,7 +692,7 @@ function startSpy(){const P=players();if(P.length<3){warn='Для «Шпиона
 const i=pickQ({P:SPY});
 W({game:'spy',phase:'spy',rk:S.rk+1,left:1,picker:null,pl:Object.fromEntries(P.map(p=>[p.id,p.name])),sp:{loc:SPY[i],spy:rnd(P).id},res:null,t0:Date.now(),t:Date.now()+300000})}
 function spyVote(){W({phase:'vote',rk:S.rk+1,pr:'Кто шпион? Голосуйте!',res:null,t0:Date.now(),t:Date.now()+40000})}
-function spyHost(){return `<h1>Шпион</h1><p class=top>Задавайте друг другу вопросы про место</p><div id=tm class=tm></div><div class=bar><i id=bar></i></div><div class=big>Один из вас — шпион и не знает, где вы. Остальные знают место. По очереди задавайте вопросы, не называя место прямо.</div><div class=chips>${SPY.map(l=>`<span>${l}</span>`).join('')}</div><button class=nx data-a=adv>К голосованию</button><button data-a=menu>Закончить игру</button>`}
+function spyHost(){return `<h1>Шпион</h1><p class=top>Задавайте друг другу вопросы про место</p><div id=tm class=tm></div><div class=bar><i id=bar></i></div><div class=big>Один из вас — шпион и не знает, где вы. Остальные знают место. По очереди задавайте вопросы, не называя место прямо.</div><div class=chips>${SPY.map(l=>`<span>${l}</span>`).join('')}</div><button class=nx data-a=adv>К голосованию</button>`}
 function spyPlayer(){const s=S.sp;return pid===s.spy?'<div class=big>Ты шпион</div><p class=mu>Ты не знаешь место. Слушай вопросы и ответы, не выдай себя и постарайся понять, где вы.</p>':`<div class=big>Место: ${esc(s.loc)}</div><p class=mu>Один из вас шпион. Задавай вопросы так, чтобы поймать его, но не называй место прямо.</p>`}
 function initAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
 function beep(f,d,v){if(!snd||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=v||.07;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
@@ -715,7 +718,7 @@ const sc={...S.scores};sc[id]=(sc[id]||0)+100;T.msg=S.pl[id]+' собрал Тр
 const lk=T.sp?T.got[id].slice(0,-1).some(g=>g+v===7||Math.abs(g-v)===7):T.got[id].length>=3;
 if(v===7||lk){sc[id]+=200;T.msg+=' ПОБЕДА!';T.rev=[];return W({tr:T,scores:sc,phase:'end',t:null})}
 endTurn(T,sc)}
-function trioHost(){const T=S.tr;return `<h1>${G[S.game].n} · ходит: ${esc(S.pl[T.ord[T.ti]])}</h1><p>${esc(T.msg)}</p><div class=chips>`+T.ord.map(p=>`<span>${esc(S.pl[p])}: карт: ${T.h[p].length} · Трио: ${T.got[p].join(' ')||'—'}</span>`).join('')+'</div><h2>Центр</h2><div class=chips>'+T.c.map((_,i)=>`<span>${T.ci.includes(i)?T.c[i]:'['+(i+1)+']'}</span>`).join('')+'</div><h2>Открыто в этот ход</h2><div class=big>'+(T.rev.map(r=>r.v+' ('+esc(r.s)+')').join(' · ')||'—')+'</div><button data-a=menu>Закончить игру</button>'}
+function trioHost(){const T=S.tr;return `<h1>${G[S.game].n} · ходит: ${esc(S.pl[T.ord[T.ti]])}</h1><p>${esc(T.msg)}</p><div class=chips>`+T.ord.map(p=>`<span>${esc(S.pl[p])}: карт: ${T.h[p].length} · Трио: ${T.got[p].join(' ')||'—'}</span>`).join('')+'</div><h2>Центр</h2><div class=chips>'+T.c.map((_,i)=>`<span>${T.ci.includes(i)?T.c[i]:'['+(i+1)+']'}</span>`).join('')+'</div><h2>Открыто в этот ход</h2><div class=big>'+(T.rev.map(r=>r.v+' ('+esc(r.s)+')').join(' · ')||'—')+'</div>'}
 function trioPlayer(){const T=S.tr,my=T.h[pid]||[],turn=T.ord[T.ti]===pid;
 let h=`<div class=top><b>${esc(me.name)}</b></div><h2>Твои карты</h2><div class=chips>${my.map(n=>`<span>${n}</span>`).join('')}</div><p>${esc(T.msg)}</p><p>Открыто: ${T.rev.map(r=>r.v).join(' · ')||'—'}</p>`;
 if(!turn)return h+`<p class=mu>Ходит: ${esc(S.pl[T.ord[T.ti]])}</p>`;
@@ -741,7 +744,7 @@ let h=`<h1>Алиас · ходит ${TN[A.ti]}</h1><div class=chips>`+[0,1].map
 if(A.sub==='ready')h+=`<div class=big>Объясняет: ${nm(A.ex)}<br><small>Ждём, пока нажмёт «Начать» на телефоне</small></div>`;
 else if(A.sub==='play')h+=`<div class=big>Объясняет: ${nm(A.ex)}</div><div id=tm class=tm></div><div class=bar><i id=bar></i></div><p>Угадано: ${A.log.filter(x=>x.ok).length} · Пропусков: ${A.log.filter(x=>!x.ok).length}</p>`;
 else h+='<h2>Время вышло!</h2><div class=chips>'+A.log.map(x=>`<span>${x.ok?'+':'−'} ${esc(x.w)}</span>`).join('')+'</div><button class=nx data-a=anext>Следующая команда</button>';
-return h+'<button data-a=menu>Закончить игру</button>'}
+return h}
 function aliasPlayer(){const A=S.al,mine=A.teams.findIndex(t=>t.includes(pid)),ex=A.ex===pid;
 let h=`<p>${TN[mine]||''} · счёт ${A.sc[0]} : ${A.sc[1]}</p>`;
 if(A.sub==='ready')h+=ex?'<h2>Твой ход объяснять!</h2><button class=nx data-q="start">Начать (60 сек)</button>':`<h2>Объясняет: ${esc(S.pl[A.ex])}</h2><p>Ходит ${TN[A.ti]}</p>`;
@@ -754,10 +757,21 @@ if(b.dataset.tap){tapN++;const c=$('#tc');if(c)c.textContent=tapN;return}
 if(b.dataset.o!==undefined){ordSel.push(+b.dataset.o);if(ordSel.length===S.oi.length){me={name:me.name,r:S.rk,a:JSON.stringify(ordSel.map(i=>S.oi[i]))};save()}else render();return}
 if(b.dataset.a==='ordr'){ordSel=[];render();return}
 if(b.dataset.m!==undefined){memSel.push(+b.dataset.m);if(memSel.length===S.seq.length){me={name:me.name,r:S.rk,a:JSON.stringify(memSel)};save()}else render();return}const a=b.dataset.a;
-if(a==='create'){loadHist();code=String(Math.floor(1000+Math.random()*9000));role='h';S={phase:'lobby',rk:0,scores:{}};
- db.collection('rooms/'+code+'/inputs').onSnapshot(q=>{ins=q.docs.map(d=>({id:d.id,...d.data()}));check();render()},()=>{});W({})}
-else if(a==='join'){const c=$('#cd').value.trim(),n=$('#nm').value.trim();if(!c||!n){$('#er').textContent='Введи код и имя';return}
- code=c;role='p';me={name:n,r:-1};db.doc('rooms/'+code).onSnapshot(s=>{if(s.exists)S=s.data();render()},()=>{});save()}
+if(a==='create'){if(roomPending)return;roomPending=true;$('#er').textContent='Создаю комнату…';
+ try{let c='';for(let i=0;i<20;i++){const candidate=String(Math.floor(1000+Math.random()*9000));if(!await readRoom(candidate)){c=candidate;break}}
+ if(!c)throw Error('no free code');loadHist();code=c;role='h';S={phase:'lobby',rk:0,scores:{}};
+ db.collection('rooms/'+code+'/inputs').onSnapshot(q=>{ins=q.docs.map(d=>({id:d.id,...d.data()}));check();render()},()=>{});await W({})}
+ catch(e){if(role!=='h')$('#er').textContent='Не удалось создать комнату. Проверь интернет и попробуй снова.';else{warn='Не удалось сохранить комнату. Обнови страницу и попробуй снова.';render()}}
+ finally{roomPending=false}}
+else if(a==='join'){if(roomPending)return;const c=$('#cd').value.trim(),n=$('#nm').value.trim();
+ if(!c){$('#er').textContent='Введи код комнаты';$('#cd').focus();return}
+ if(!n){$('#er').textContent='Введи своё имя';$('#nm').focus();return}
+ if(!/^\d{4}$/.test(c)){$('#er').textContent='Код комнаты должен состоять из 4 цифр';$('#cd').focus();return}
+ roomPending=true;$('#er').textContent='Проверяю код комнаты…';
+ try{const room=await readRoom(c);if(!room||!room.phase){$('#er').textContent='Комната с таким кодом не найдена. Проверь код и попробуй снова.';$('#cd').focus();return}
+ code=c;role='p';S=room;me={name:n,r:-1};db.doc('rooms/'+code).onSnapshot(s=>{if(s.exists)S=s.data();render()},()=>{});save()}
+ catch(e){$('#er').textContent='Не удалось проверить комнату. Проверь интернет и попробуй снова.'}
+ finally{roomPending=false}}
 else if(a==='rdy'){rdFlag=true;save()}
 else if(a==='wt'){waitTab=b.dataset.k;render()}
 else if(a==='pqa'){pqA=+b.dataset.i;render()}
@@ -772,6 +786,9 @@ else if(a==='er')tool='er';
 else if(a==='clr'){const c=$('#cv').getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,300,300)}
 else if(a==='anext')alNext();
 else if(a==='adv')adv();
+else if(a==='askexit'){exitConfirm=true;render()}
+else if(a==='cancelExit'){exitConfirm=false;render()}
+else if(a==='confirmExit'){exitConfirm=false;W({phase:'lobby',t:null,scores:{},gn:{}})}
 else if(a==='menu')W({phase:'lobby',t:null});
 else if(a==='send'){if($('#t1')){const q=['#t1','#t2','#t3'].map(i=>$(i).value.trim());if(q.some(v=>!v))return;me={name:me.name,r:S.rk,a:JSON.stringify({s:q,f:+$('#fs').value})};return save()}
 const t=$('#ans')?$('#ans').value.trim():$('#cv').toDataURL('image/jpeg',.5);if(!t)return;me={name:me.name,r:S.rk,a:t};save()}
