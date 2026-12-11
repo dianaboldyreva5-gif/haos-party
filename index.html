@@ -348,6 +348,37 @@ Object.assign(G,{
 aw:{n:'Кто это написал?',d:'Угадай автора анонимного ответа',k:'q',x:1,r:'Нужно минимум 3 игрока.\n1. Все анонимно пишут ответ на вопрос вроде «Моя самая странная привычка».\n2. Ответы показывают по одному, и нужно угадать, кто автор.\n3. Угадал — 300 очков. Автор получает 100 за каждого, кого запутал.'},
 wl:{n:'Слова на букву',d:'Уникальные слова приносят очки',k:'wl',R:6,P:[['Животные на букву К','к'],['Города мира на букву М','м'],['Еда на букву П','п'],['Профессии на букву С','с'],['Страны на букву А','а'],['Предметы в доме на букву Л','л'],['Мужские имена на букву Д','д'],['Названия фильмов на букву Ж','ж'],['Цветы и растения на букву Р','р'],['Одежда на букву Ш','ш'],['Виды спорта на букву Б','б'],['Инструменты на букву Т','т']],r:'Показывают тему и букву. За 45 секунд впиши как можно больше подходящих слов на эту букву, через запятую (от 3 букв).\nСлова, которые не написал больше никто, дают 100 очков каждое. Совпавшие слова очков не дают.'},
 mem:{n:'Запомни цвета',d:'Повтори порядок вспышек',k:'x',R:6,r:'На главном экране по очереди вспыхивают цвета. Запомни порядок.\nПотом повтори его, нажимая цветные кнопки на телефоне. Чем дальше раунд, тем длиннее ряд: от 3 до 8 цветов.\nВерный ряд даёт очки за скорость, до 1000. Ошибка даёт 0.'}});
+// Additional questions for the smallest topic banks. Keep these before the
+// final assembly of the mixed quiz so both modes receive the new questions.
+const MORE_Q={
+qspc:[
+'Какая планета известна своими кольцами?|Сатурн|Марс|Венера|Меркурий','Как называется наша галактика?|Млечный Путь|Андромеда|Магелланово Облако|Треугольник','Какая звезда ближе всего к Земле?|Солнце|Сириус|Полярная|Вега','Какой аппарат первым доставил человека в космос?|Восток-1|Союз-1|Аполлон-11|Спутник-1','Как называется ближайшая к Солнцу планета?|Меркурий|Венера|Земля|Марс','Какой спутник принадлежит Земле?|Луна|Европа|Титан|Фобос','Что представляет собой Солнце?|Звезду|Планету|Комету|Спутник','Какая планета знаменита Большим красным пятном?|Юпитер|Сатурн|Нептун|Уран','Как называется путь планеты вокруг звезды?|Орбита|Ось|Экватор|Меридиан','Какой космический телескоп запустили в 1990 году?|Хаббл|Джеймс Уэбб|Кеплер|Чандра'],
+qbody:[
+'Какая кость самая длинная в теле человека?|Бедренная|Плечевая|Лучевая|Ключица','Сколько лёгких у человека?|Два|Одно|Три|Четыре','Какой орган перекачивает кровь?|Сердце|Печень|Почка|Желудок','Какая часть глаза регулирует количество входящего света?|Радужка|Сетчатка|Роговица|Хрусталик','Как называются клетки крови, переносящие кислород?|Эритроциты|Лейкоциты|Тромбоциты|Нейроны','Какой орган вырабатывает желчь?|Печень|Селезёнка|Почки|Поджелудочная железа','Сколько молочных зубов обычно бывает у ребёнка?|20|16|24|32','Какая часть мозга отвечает прежде всего за координацию движений?|Мозжечок|Гипофиз|Гипоталамус|Продолговатый мозг','Как называется соединение двух костей?|Сустав|Мышца|Сухожилие|Нерв','Какой орган очищает кровь и образует мочу?|Почки|Лёгкие|Желудок|Сердце'],
+qnat:[
+'Какое растение даёт какао-бобы?|Какао|Кофейное дерево|Ваниль|Чайный куст','Как называется превращение воды в пар?|Испарение|Конденсация|Замерзание|Осаждение','Какой океан омывает восток Африки?|Индийский|Тихий|Атлантический|Северный Ледовитый','Какой газ растения поглощают при фотосинтезе?|Углекислый газ|Кислород|Азот|Гелий','Как называется слой почвы с особенно большим количеством перегноя?|Гумус|Гранит|Базальт|Мел','Какое дерево даёт жёлуди?|Дуб|Клён|Берёза|Ель','Что измеряют сейсмографом?|Колебания земной поверхности|Скорость ветра|Влажность воздуха|Солёность воды','Как называется лёд, медленно движущийся по суше?|Ледник|Айсберг|Иней|Град','Какой тип облаков похож на белые пушистые кучки?|Кучевые|Перистые|Слоистые|Серебристые','Что образуется при застывании лавы?|Магматическая порода|Торф|Мрамор|Уголь'],
+qmoney:[
+'Какая валюта в Китае?|Юань|Иена|Вона|Рупия','Какая валюта в Южной Корее?|Вона|Юань|Иена|Донг','Какая валюта в Польше?|Злотый|Евро|Крона|Форинт','Какая валюта в Чехии?|Крона|Злотый|Евро|Форинт','Какая валюта в Турции?|Лира|Динар|Риал|Дирхам','Какая валюта в Бразилии?|Реал|Песо|Боливар|Соль','Какая валюта в Мексике?|Песо|Реал|Соль|Бальбоа','Как называется цена займа в процентах?|Процентная ставка|Скидка|Дивиденд|Курс','Что такое бюджет?|План доходов и расходов|Вид налога|Монета|Банковская карта','Как называется разница между выручкой и затратами при положительном результате?|Прибыль|Долг|Себестоимость|Инфляция'],
+qart:[
+'Кто написал «Звёздную ночь»?|Винсент ван Гог|Клод Моне|Эдвард Мунк|Пабло Пикассо','Кто расписал потолок Сикстинской капеллы?|Микеланджело|Рафаэль|Донателло|Боттичелли','В каком городе находится Лувр?|Париж|Рим|Лондон|Мадрид','Какой художник написал «Постоянство памяти» с мягкими часами?|Сальвадор Дали|Рене Магритт|Пабло Пикассо|Василий Кандинский','Кто написал «Рождение Венеры»?|Сандро Боттичелли|Леонардо да Винчи|Тициан|Караваджо','Как называется техника живописи по сырой штукатурке?|Фреска|Мозаика|Гравюра|Литография','Какой музей находится в Санкт-Петербурге?|Эрмитаж|Прадо|Лувр|Метрополитен-музей','Кто создал скульптуру «Мыслитель»?|Огюст Роден|Микеланджело|Бернини|Донателло','Как называется картина с изображением неодушевлённых предметов?|Натюрморт|Пейзаж|Портрет|Марина','Какой материал традиционно используют для акварели?|Водорастворимые краски|Масляные краски|Уголь|Пастель'],
+qdino:[
+'Чем питался трицератопс?|Растениями|Рыбой|Насекомыми|Другими динозаврами','Как называется эра, в которую жили динозавры?|Мезозой|Палеозой|Кайнозой|Архей','У какого динозавра был длинный ряд острых зубов и крошечные передние лапы?|Тираннозавр|Трицератопс|Стегозавр|Диплодок','Какие из этих животных живут и сегодня и произошли от динозавров?|Птицы|Крокодилы|Ящерицы|Лягушки','Какой динозавр был покрыт бронёй и имел хвост с костяной булавой?|Анкилозавр|Велоцираптор|Брахиозавр|Игуанодон','В каком периоде завершилась эпоха нептичьих динозавров?|Меловом|Триасовом|Юрском|Пермском','Как называют окаменевшие остатки древних организмов?|Ископаемые|Метеориты|Минералы|Кристаллы','Какой динозавр имел очень длинную шею и передние ноги длиннее задних?|Брахиозавр|Стегозавр|Велоцираптор|Трицератопс','Какой из этих животных не был динозавром?|Птерозавр|Стегозавр|Диплодок|Тираннозавр','Какой из этих динозавров был хищником?|Велоцираптор|Диплодок|Трицератопс|Стегозавр'],
+qtv:[
+'В каком сериале есть персонаж Уолтер Уайт?|Во все тяжкие|Друзья|Шерлок|Остаться в живых','Как зовут сестру Шерлока в сериале BBC?|Эвр|Ирен|Молли|Мэри','Какой сериал рассказывает о борьбе домов за Железный трон?|Игра престолов|Викинги|Корона|Ведьмак','Как зовут героя сериала «Доктор Кто»?|Доктор|Профессор|Капитан|Агент','В каком сериале герои застряли на загадочном острове?|Остаться в живых|Тьма|Мир Дикого Запада|Шерлок','В каком городе происходит действие сериала «Друзья»?|Нью-Йорк|Чикаго|Бостон|Лос-Анджелес','Как зовут отца семейства в «Симпсонах»?|Гомер|Питер|Стэн|Боб','В каком сериале есть персонаж Одиннадцать?|Очень странные дела|Тьма|Локи|Чернобыль','Как зовут драконов в сериале «Игра престолов»?|Дрогон, Рейгаль и Визерион|Балерион, Вхагар и Мераксес|Смауг, Дрогон и Фафнир|Сивакс, Аракс и Тираксес','Как называется сериал про вымышленную редакцию офиса компании Dunder Mifflin?|Офис|Парки и зоны отдыха|Бруклин 9-9|Сообщество'],
+qhero:[
+'Как зовут альтер эго Железного человека?|Тони Старк|Брюс Уэйн|Стив Роджерс|Кларк Кент','Как зовут альтер эго Супермена?|Кларк Кент|Питер Паркер|Брюс Беннер|Дик Грейсон','Какое оружие обычно носит Чудо-женщина?|Лассо истины|Мьёльнир|Щит|Трезубец','Какой металл покрывает скелет Росомахи?|Адамантий|Вибраниум|Титан|Криптонит','Из какого мира родом Супермен?|Криптон|Асгард|Титан|Темискира','Какой герой использует щит со звездой?|Капитан Америка|Соколиный глаз|Флэш|Аквамен','Как зовут альтер эго Халка?|Брюс Беннер|Тони Старк|Барри Аллен|Кларк Кент','Какой персонаж Marvel управляет молниями и носит молот?|Тор|Локи|Халк|Доктор Стрэндж','Какой город защищает Бэтмен?|Готэм|Метрополис|Централ-Сити|Стар-Сити','Как зовут заклятого врага Бэтмена с клоунским гримом?|Джокер|Лекс Лютор|Танос|Магнето'],
+qmyth:[
+'Кто в греческих мифах летал слишком близко к Солнцу?|Икар|Персей|Орфей|Ахилл','Кто держал небесный свод в греческих мифах?|Атлант|Прометей|Геракл|Гермес','Как звали греческую богиню мудрости?|Афина|Афродита|Гера|Деметра','Кто победил Медузу Горгону?|Персей|Тесей|Одиссей|Ясон','Как назывался корабль аргонавтов?|Арго|Олимп|Троя|Лабиринт','Как звали верховного бога скандинавов?|Один|Тор|Локи|Тюр','Кто охранял вход в царство Аида?|Цербер|Минотавр|Пегас|Кентавр','Какая птица возрождается из пепла в мифах?|Феникс|Гарпия|Сирин|Грифон','Какой герой совершил двенадцать подвигов?|Геракл|Ахилл|Тесей|Персей','Как звали греческую богиню охоты?|Артемида|Гестия|Ника|Муза']
+};
+for(const [k,questions] of Object.entries(MORE_Q)){
+ const seen=new Set(QD[k][2].map(p=>p[0]));
+ QD[k][2].push(...Q(questions.filter(s=>!seen.has(s.split('|')[0]))));
+}
+const OPIN_CHOICES=['Путешествие к морю','Поход в горы','Неделя в деревне','Ночь в музее','День в аквапарке','Концерт любимой группы','Фестиваль уличной еды','Вечер настольных игр','Поездка на поезде','Полет на воздушном шаре','День без телефона','День без разговоров','Дом у озера','Квартира в центре города','Работа из дома','Работа в путешествиях','Книга перед сном','Фильм перед сном','Собственный сад','Собственная мастерская','Уметь рисовать','Уметь танцевать','Говорить на десяти языках','Играть на любом инструменте','Встретить кумира','Увидеть северное сияние','Поплавать с дельфинами','Покататься на сноуборде','Научиться готовить как шеф','Научиться водить самолет','Провести день в будущем','Провести день в прошлом','Большая вечеринка','Тихий вечер дома','Завтрак в кафе','Ужин на крыше','Отпуск на острове','Отпуск в большом городе','Робот помощник','Умный дом','Победа в викторине','Победа в спортивном соревновании','Билет на премьеру','Билет на финал чемпионата','Собственный книжный магазин','Собственное кафе','Неделя без будильника','Неделя без социальных сетей'];
+for(let a=0;a<OPIN_CHOICES.length;a++)for(let b=a+1;b<OPIN_CHOICES.length;b++)G.opin.P.push(['Что выберешь?',[OPIN_CHOICES[a],OPIN_CHOICES[b]],-1]);
+const NEVER_ACTIONS=['пел вслух','танцевал без музыки','засыпал','делал селфи','прятался от знакомого','смеялся не вовремя','разговаривал сам с собой','забывал, зачем пришёл','делал вид, что всё понимаю','записывал голосовое сообщение','путал имена людей','пытался не засмеяться','снимал смешное видео','спотыкался','болтал по телефону','придумывал оправдание','искал потерянную вещь','опаздывал','проверял телефон каждые пять минут','загадывал желание','искал свободную розетку','читал чужую вывеску вслух','искал место, где можно спрятаться','ел тайком','случайно громко вскрикивал'];
+const NEVER_PLACES=['дома','в школе','на работе','в автобусе','в кинотеатре','в ресторане','на свидании','на вечеринке','в гостях','в магазине','на вокзале','в аэропорту','на пляже','в спортзале','в библиотеке','в музее','в очереди','в лифте','в парке','в кафе','на концерте','в отеле','в поездке','в поликлинике','на занятии'];
+for(const action of NEVER_ACTIONS)for(const place of NEVER_PLACES)G.never.P.push(['Признавайся: '+action+' '+place,['Было','Не было'],-1]);
 G.quiz.P=Object.keys(QD).filter(k=>!['qmap','qana','qrid','qcap','qant'].includes(k)).flatMap(k=>['qmath','qseq','qodd'].includes(k)?QD[k][2].slice(0,30):QD[k][2]);
 G.quiz.R=24;
 function startAw(){const P=players();if(P.length<3){warn='Для этой игры нужно 3+ игрока';return render()}warn='';const i=pickQ({P:AWP});
@@ -375,7 +406,7 @@ function pstrip(){const sc=S.scores||{},show=(!S.phase||S.phase==='lobby')&&!S.r
 const SPK='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/>';
 function sndBtn(){let b=document.getElementById('sndb');if(role!=='h'){if(b)b.remove();return}if(!b){b=document.createElement('button');b.id='sndb';b.className='sndb';b.onclick=()=>{snd=!snd;initAudio();sndBtn()};document.body.appendChild(b)}b.title=snd?'Звук включён':'Звук выключен';b.innerHTML=SPK+(snd?'<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>':'<path d="M17 9l5 6M22 9l-5 6"/>')+'</svg>'}
 const verdict=()=>{const g=G[S.game]||{};if(!(g.k==='ta'||(g.k==='q'&&S.ans>=0&&!S.zero))||pid===S.picker)return'';const ans=me.r===S.rk&&(me.v!==undefined||me.a!==undefined),gain=(S.gn||{})[pid]||0;return gain>0?`<div class="vd ok"><b>Верно!</b><span>+${gain}</span></div>`:ans?'<div class="vd bad"><b>Неверно</b><span>0</span></div>':'<div class="vd bad"><b>Ты не ответил</b><span>0</span></div>'};
-const exHost=()=>`<button data-a=hex>${exShow?'Скрыть объяснение':'Объяснение'}</button>`+(exShow?`<div class=big style="font-size:18px">${esc(S.ex)}</div>`:'');
+const exHost=()=>`<button data-a=hex>${exShow?'Скрыть объяснение':'Объяснение'}</button>`+(exShow?`<div class=big style="font-size:18px">${esc(S.ex)}${S.wiki?`<br><a href="${esc(S.wiki)}" target="_blank" rel="noopener noreferrer">Открыть статью</a>`:''}</div>`:'');
 const exUI=()=>{if(role!=='p'||!S.game||isQz(G[S.game])||!S.phase||S.phase==='lobby'||S.phase==='rules')return'';const g=G[S.game];return`<button class=exb data-a=pex>?</button>`+(exOpen?`<div class=modal><div><h2>${esc(g.n)}</h2>${g.r.split('\n').map(p=>`<p>${esc(p)}</p>`).join('')}${S.phase==='reveal'&&S.ex?`<h2>Объяснение</h2><p>${esc(S.ex)}</p>`:''}<button class=nx data-a=pexc>Закрыть</button></div></div>`:'')};
 /* ===== data: explanations, harder tasks, international content ===== */
 const NQe=(q,c,tm,ex)=>{const r=NQ(q,c);r[3]=tm;r[4]=ex;return r};
@@ -464,7 +495,7 @@ function podium(){const r=ranked().slice(0,3),o=[1,0,2].filter(i=>r[i]);return '
 
 function hostView(){
 const P=players(),ph=S.phase,d=G[S.game]||{},k=d.k;
-let h=`<div class=top>Код комнаты<b class=code>${code}</b></div>`;if(ph!=='lobby')h+=pstrip();
+let h=`<div class=top>Код комнаты<b class=code>${code}</b></div>`;if(ph!=='lobby'){h+=pstrip();if(warn)h+='<p class=mu>'+esc(warn)+'</p>'}
 if(ph==='lobby')h+=pstrip()+`<h2>Игроков: ${P.length}${S.rk?'':' · готовы: '+nrd()}</h2><button data-a=ngm>${ngC?'Точно сбросить очки?':'Новая игра: сбросить очки'}</button>`+GROUPS.map(([t,ks])=>'<h2>'+t+'</h2><div class=gr>'+ks.filter(i=>G[i]).map(i=>[i,G[i]]).map(([i,g])=>`<button class=gc data-r="${i}"><span class=art><svg viewBox="0 0 100 100">${ART[i]||''}</svg></span><b>${g.n}</b><small>${g.d}</small></button>`).join('')+'</div>').join('')+'<p>'+esc(warn)+'</p><p class=mu>Друзья открывают эту же страницу → «Войти с телефона». Лучше 3+ игрока.</p>';
 else if(ph==='rules')h+=rulesV();
 else if(ph==='trio')h+=trioHost();
@@ -489,6 +520,7 @@ return h}
 function playerView(){
 const ph=S.phase,k=(G[S.game]||{}).k,same=me.r===S.rk;
 let h=`<div class=top><b>${esc(me.name)}</b> · комната ${esc(code)}</div>`;
+if(S.t&&['write','vote','pick','spy','tap','mem'].includes(ph)&&!(ph==='mem'&&S.ms==='show'))h+='<div id=tm class=tm></div><div class=bar><i id=bar></i></div>';
 if(!ph||ph==='lobby')h+=lobbyUI();
 else if(ph==='rules')h+=(g=>`<h2>${g.n}</h2>${g.r.split('\n').map(p=>`<p>${esc(p)}</p>`).join('')}<p class=mu>Ждём начала…</p>`)(G[S.game]||{});
 else if(ph==='trio')return trioPlayer();
@@ -512,18 +544,59 @@ if(S.phase==='mem'&&S.rk!==memRk){memRk=S.rk;memSel=[]}
 if($('#cv')&&(!S.phase||S.phase==='lobby'))doodle=$('#cv').toDataURL();
 if(S.rk!==exRk){exRk=S.rk;exShow=false;exOpen=false}
 const old={};document.querySelectorAll('.pc').forEach(e=>old[e.dataset.id]=e.getBoundingClientRect());
-app.className=role==='h'&&S.phase&&S.phase!=='lobby'?'ig':'';app.innerHTML=!role?land():role==='h'?hostView():playerView()+exUI();if($('#cv'))initCv();
+ app.className=role==='h'&&S.phase&&S.phase!=='lobby'?'ig':'';app.innerHTML=!role?land():role==='h'?hostView():playerView()+exUI();setBar(true);if($('#cv'))initCv();
 document.querySelectorAll('.pc').forEach(e=>{const o=old[e.dataset.id];if(!o)return;const n=e.getBoundingClientRect(),dx=o.left-n.left,dy=o.top-n.top;if(dx||dy)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'})});
 if(role==='h'){lastSc={};players().forEach(p=>lastSc[p.id]=(S.scores||{})[p.id]||0)}
 sndBtn()}
+function setBar(initial=false){const alias=S.phase==='alias'&&S.al?.sub==='play',end=alias?S.al.end:S.t,begin=alias?end-60000:S.t0,bb=$('#bar');if(!bb||!end||!begin)return;const now=Date.now(),s=Math.ceil((end-now)/1000),e=$('#tm');if(e){e.textContent=Math.max(s,0);e.classList.toggle('hot',s<=5&&s>0)}const f=Math.max(0,Math.min(1,(end-now)/(end-begin)));bb.style.transition=initial?'none':'';bb.style.width=f*100+'%';bb.style.background='hsl('+Math.round(f*125)+' 85% 50%)'}
 function initCv(){const c=$('#cv'),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,300,300);x.lineWidth=4;x.lineCap='round';if(doodle&&(!S.phase||S.phase==='lobby')){const im2=new Image();im2.onload=()=>x.drawImage(im2,0,0,300,300);im2.src=doodle}let d=0;
 const p=e=>{const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return[(t.clientX-r.left)*300/r.width,(t.clientY-r.top)*300/r.height]};
 const st=e=>{e.preventDefault();d=1;x.strokeStyle=tool==='er'?'#fff':tool;x.lineWidth=tool==='er'?26:5;x.beginPath();x.moveTo(...p(e))},mv=e=>{if(!d)return;e.preventDefault();x.lineTo(...p(e));x.stroke()},en=()=>d=0;
 c.onmousedown=st;c.onmousemove=mv;window.onmouseup=en;c.ontouchstart=st;c.ontouchmove=mv;c.ontouchend=en}
-setInterval(()=>{if(S.phase==='alias'&&S.al&&S.al.sub==='play'){const s=Math.ceil((S.al.end-Date.now())/1000),e=$('#tm');if(e)e.textContent=Math.max(s,0);tick(s,e);if(s<=0&&role==='h')alEnd();return}
-if(role!=='h'||!S.t)return;const s=Math.ceil((S.t-Date.now())/1000),e=$('#tm');if(e)e.textContent=Math.max(s,0);tick(s,e);const bb=$('#bar');if(bb&&S.t0){const f=Math.max(0,Math.min(1,(S.t-Date.now())/(S.t-S.t0)));bb.style.width=f*100+'%';bb.style.background='hsl('+Math.round(f*125)+' 85% 50%)'}if(s<=0&&(S.phase==='write'||S.phase==='vote'||S.phase==='spy'||S.phase==='tap'||S.phase==='mem')){S.t=null;adv()}},1000);
+setInterval(()=>{if(S.phase==='alias'&&S.al&&S.al.sub==='play'){const s=Math.ceil((S.al.end-Date.now())/1000),e=$('#tm');tick(s,e);setBar();if(s<=0&&role==='h')alEnd();return}
+ if(!S.t)return;const s=Math.ceil((S.t-Date.now())/1000),e=$('#tm');tick(s,e);setBar();if(role==='h'&&s<=0&&(S.phase==='write'||S.phase==='vote'||S.phase==='spy'||S.phase==='tap'||S.phase==='mem')){S.t=null;adv()}},1000);
 
-function start(g,left){
+const WIKI_TOPIC={quiz:'энциклопедия',qcin:'фильм',qsci:'научное открытие',qgeo:'география',qfood:'блюдо',qmus:'музыкальная группа',qhis:'историческое событие',qspc:'космос планета',qbody:'анатомия орган',qnat:'природа растение',qani:'животное',qdino:'динозавр',qtv:'телесериал',qcart:'мультфильм',qhero:'супергерой',qart:'художник картина',qlit:'литературное произведение',qspo:'спорт',qtech:'технология',qprov:'пословица',qlang:'язык лингвистика',qstr:'архитектурное сооружение',qcar:'автомобиль',qbrand:'торговая марка',qmyth:'мифология',qhol:'праздник',qmoney:'валюта экономика',qgra:'грамматика',qppl:'историческая личность',qwon:'чудо света',qmap:'страна',qcap:'столица'};
+const WIKI_MATCH={qspc:/планет|зв[её]зд|космическ|галактик|астероид|комет/i,qdino:/динозавр|теропод|завропод|мелового периода|юрского периода/i,qbody:/человек|человеческ|организм|анатомическ/i,qmoney:/валют|денежн|эконом|банк|финанс|бирж/i,qtv:/телесериал/i,qcin:/фильм|кинокартин/i,qcart:/мультфильм|анимационн/i,qhero:/супергеро|комикс|Marvel|DC Comics/i};
+const WIKI_SKIP=/^(Список|Категория|Портал|Шаблон|Значения)|\b(фильм|телесериал|мультфильм|мультсериал|видеоигра)\b/i;
+let fetchingQuestion=false;
+const hasFreshQuestion=P=>P.some(p=>!recent(qkey(p)));
+async function loadWikiQuestions(g,d){
+ const topic=WIKI_TOPIC[g];if(!topic)return false;
+ for(let tries=0;tries<4;tries++){
+  let offset=0;try{offset=+localStorage['hpWikiOffset_'+g]||0}catch(e){}
+  const u=new URL('https://ru.wikipedia.org/w/api.php');
+  u.search=new URLSearchParams({action:'query',generator:'search',gsrsearch:topic,gsrnamespace:'0',gsroffset:String(offset),gsrlimit:'50',prop:'extracts',exintro:'1',explaintext:'1',exchars:'420',format:'json',origin:'*'}).toString();
+  const response=await fetch(u.toString());if(!response.ok)throw Error('Wikipedia '+response.status);
+  const data=await response.json();const pages=Object.values(data.query?.pages||{}).filter(p=>p.title&&p.extract).sort((a,b)=>(a.index||0)-(b.index||0));
+  try{localStorage['hpWikiOffset_'+g]=String(pages.length?offset+50:0)}catch(e){}
+  if(pages.length<4)continue;
+  const titles=pages.filter(p=>p.title.length<70&&!/^(Список|Категория|Портал|Шаблон|Значения)/i.test(p.title)&&(!['qspc','qdino'].includes(g)||!/фильм|мультфильм|телесериал|видеоигр/i.test(p.extract))).map(p=>p.title);
+  if(titles.length<4)continue;
+  const fresh=[];
+  for(const p of pages){
+   const title=p.title;if(!titles.includes(title))continue;
+   if(['qspc','qdino','qbody','qmoney'].includes(g)&&WIKI_SKIP.test(title))continue;
+   let description=p.extract.replace(/\s+/g,' ').trim();
+   const titleRx=new RegExp('^\\s*[«"“]?'+title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[»"”]?\\s*[—–:,-]?\\s*','i');
+   const lead=description.match(/^.{1,100}?\s[—–]\s/);
+   description=(lead?description.slice(lead[0].length):description.replace(titleRx,'')).replace(/^(это|—|–)\s*/i,'').trim();
+   const sentences=description.split(/(?<=[.!?])\s+/);
+   description=(sentences[0].length<85&&sentences[1]?sentences[0]+' '+sentences[1]:sentences[0]).replace(/[.!?]+$/,'').trim();
+   if(WIKI_MATCH[g]&&!WIKI_MATCH[g].test(description))continue;
+   if(['qspc','qdino'].includes(g)&&/фильм|мультфильм|телесериал|видеоигр/i.test(description))continue;
+   if(description.length<65||description.length>230||description.toLowerCase().includes(title.toLowerCase())||!/[а-яё]/i.test(description))continue;
+   const wrong=titles.filter(t=>t!==title).sort(()=>Math.random()-.5).slice(0,3);
+   const prompt='Какая статья по теме «'+topic+'» описана так: «'+description+'»?';
+   if(recent(kh(prompt)))continue;
+   const options=[title,...wrong].sort(()=>Math.random()-.5);
+   fresh.push([prompt,options,options.indexOf(title),null,'Источник: Википедия, статья «'+title+'» (CC BY-SA 4.0)','https://ru.wikipedia.org/wiki/'+encodeURIComponent(title.replace(/ /g,'_'))]);
+  }
+  if(fresh.length){d.P.push(...fresh);if(g!=='quiz')G.quiz.P.push(...fresh);return true}
+ }
+ return false;
+}
+async function start(g,left){
 if(g==='alias')return startAlias();
 if(g==='tapr')return startTap(left);
 if(g==='aw')return startAw();
@@ -532,11 +605,19 @@ if(g==='spy')return startSpy();
 if(g==='tl')return startTl();
 if(g==='trio'||g==='trio2')return startTrio(g==='trio2');
 const d=G[g];let pr,i;
-if(g==='acro')pr='Расшифруй: '+[0,1,2].map(()=>rnd([...'АБВГДЕЖЗИКЛМНОПРСТУФХЧШЭЮЯ'])).join('.')+'.';
-else if(d.g)pr=d.g();
-else{i=pickQ(d);pr=d.P[i]}
+if(g==='acro')pr=pickGenerated(()=>'Расшифруй: '+[0,1,2].map(()=>rnd([...'АБВГДЕЖЗИКЛМНОПРСТУФХЧШЭЮЯ'])).join('.')+'.');
+else if(d.g)pr=pickGenerated(d.g);
+else{
+ if(d.k==='q'&&WIKI_TOPIC[g]&&!hasFreshQuestion(d.P)){
+  if(fetchingQuestion)return;fetchingQuestion=true;warn='Ищу новые вопросы по теме…';render();
+  try{if(!await loadWikiQuestions(g,d)){warn='Новые вопросы этой темы сейчас недоступны. Попробуй ещё раз позже.';render();return}}
+  catch(e){warn='Не удалось загрузить новые вопросы. Проверь интернет и попробуй ещё раз.';render();return}
+  finally{fetchingQuestion=false}
+ }
+ warn='';i=pickQ(d);pr=d.P[i]
+ }
 const b={game:g,left,rk:S.rk+1,res:null,items:null,picker:null,ex:null,t0:Date.now(),t:Date.now()+(d.dr?90000:d.k==='q'||d.k==='w'?30000:60000),pl:Object.fromEntries(players().map(p=>[p.id,p.name]))};
-if(d.k==='q')W({...b,phase:'vote',picker:null,pr:pr[0],opts:pr[1],ans:pr[2],ex:pr[4]||null,nm:!!d.nm,zero:!!d.zero,flat:0,t0:Date.now(),t:Date.now()+(pr[3]||d.tm||(pr[2]>=0?20000:30000)),lim:pr[3]||d.tm||20000});
+if(d.k==='q')W({...b,phase:'vote',picker:null,pr:pr[0],opts:pr[1],ans:pr[2],ex:pr[4]||null,wiki:pr[5]||null,nm:!!d.nm,zero:!!d.zero,flat:0,t0:Date.now(),t:Date.now()+(pr[3]||d.tm||(pr[2]>=0?20000:30000)),lim:pr[3]||d.tm||20000});
 else if(d.k==='w')W({...b,phase:'vote',pr});
 else if(d.k==='wl')W({...b,phase:'write',pr:pr[0],truth:pr[1],t:Date.now()+45000});
 else if(d.k==='mt')W({...b,phase:'write',pr,t:Date.now()+30000});
@@ -593,8 +674,11 @@ const HM={};
 const kh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)};
 const saveHist=()=>{const n=Date.now();for(const k in HM)if(n-HM[k]>21600000)delete HM[k];try{localStorage.hp2=JSON.stringify(HM)}catch(e){}try{Promise.resolve(db.doc('hist/h').set({...HM})).catch(()=>{})}catch(e){}};
 function loadHist(){try{Object.assign(HM,JSON.parse(localStorage.hp2||'{}'))}catch(e){}try{db.doc('hist/h').onSnapshot(s=>{if(s.exists){const d=s.data();for(const k in d)if(!(k in HM)||d[k]>HM[k])HM[k]=d[k]}},()=>{})}catch(e){}}
-function pickQ(d){const n=Date.now(),L=18000000,P=d.P,K=P.map(p=>kh(String(Array.isArray(p)?(Array.isArray(p[1])&&typeof p[1][0]==='string'&&(p.length===2||typeof p[2]==='string')?p[0]+p[1].join(','):p[0]):p))),ok=P.map((_,j)=>j).filter(j=>!(K[j] in HM)||n-HM[K[j]]>L);
-const j=ok.length?rnd(ok):P.map((_,j)=>j).sort((a,b)=>HM[K[a]]-HM[K[b]])[0];HM[K[j]]=n;saveHist();return j}
+const recent=k=>k in HM&&Date.now()-HM[k]<10800000;
+const qkey=p=>kh(String(Array.isArray(p)?p[0]+(p[0]==='Что выберешь?'&&Array.isArray(p[1])?'|'+[...p[1]].sort().join('|'):''):p));
+function pickQ(d){const P=d.P,K=P.map(qkey),ok=P.map((_,j)=>j).filter(j=>!recent(K[j]));
+const j=ok.length?rnd(ok):P.map((_,j)=>j).sort((a,b)=>(HM[K[a]]||0)-(HM[K[b]]||0))[0];HM[K[j]]=Date.now();saveHist();return j}
+function pickGenerated(make){let p;for(let i=0;i<100;i++){p=make();const k=kh(p);if(!recent(k)){HM[k]=Date.now();saveHist();return p}}HM[kh(p)]=Date.now();saveHist();return p}
 const GROUPS=[['Викторины',['quiz','qmap','qgeo','qhis','qsci','qspc','qbody','qnat','qani','qdino','qcin','qtv','qcart','qhero','qmus','qart','qfood','qlit','qspo','qtech','qprov','qlang','qstr','qcar','qbrand','qmyth','qhol','qmoney','qgra','qppl','qwon','emo','qcap']],['Логика и математика',['qmath','qseq','qlog','qodd','qana','qrid','qant','od','num']],['Блеф и обман',['liar','dict','slog','tl']],['Компания',['who','opin','never','aw','tele','mind','wl','draw','spy','tapr','mem']],['Командные и карточные',['alias','trio','trio2']]];
 function startTl(){const P=players();if(P.length<3){warn='Для этой игры нужно 3+ игрока';return render()}warn='';
 W({game:'tl',phase:'write',rk:S.rk+1,left:1,picker:null,pl:Object.fromEntries(P.map(p=>[p.id,p.name])),pr:'Напиши про себя 2 правды и 1 ложь. Отметь, какое утверждение ложь.',res:null,items:null,tq:[],t0:Date.now(),t:Date.now()+120000})}
@@ -602,7 +686,8 @@ function tlNext(first){const q=first?players().filter(x=>x.r===S.rk&&x.a).map(x=
 if(!q.length)return W({phase:'end',t:null});const it=q.shift();
 W({phase:'vote',rk:S.rk+1,pr:'Какое утверждение про «'+S.pl[it.id]+'» — ложь?',opts:it.s,ans:it.f,picker:it.id,flat:1,tq:q,res:null,t0:Date.now(),t:Date.now()+30000})}
 function startSpy(){const P=players();if(P.length<3){warn='Для «Шпиона» нужно 3+ игрока';return render()}warn='';
-W({game:'spy',phase:'spy',rk:S.rk+1,left:1,picker:null,pl:Object.fromEntries(P.map(p=>[p.id,p.name])),sp:{loc:rnd(SPY),spy:rnd(P).id},res:null,t0:Date.now(),t:Date.now()+300000})}
+const i=pickQ({P:SPY});
+W({game:'spy',phase:'spy',rk:S.rk+1,left:1,picker:null,pl:Object.fromEntries(P.map(p=>[p.id,p.name])),sp:{loc:SPY[i],spy:rnd(P).id},res:null,t0:Date.now(),t:Date.now()+300000})}
 function spyVote(){W({phase:'vote',rk:S.rk+1,pr:'Кто шпион? Голосуйте!',res:null,t0:Date.now(),t:Date.now()+40000})}
 function spyHost(){return `<h1>Шпион</h1><p class=top>Задавайте друг другу вопросы про место</p><div id=tm class=tm></div><div class=bar><i id=bar></i></div><div class=big>Один из вас — шпион и не знает, где вы. Остальные знают место. По очереди задавайте вопросы, не называя место прямо.</div><div class=chips>${SPY.map(l=>`<span>${l}</span>`).join('')}</div><button class=nx data-a=adv>К голосованию</button><button data-a=menu>Закончить игру</button>`}
 function spyPlayer(){const s=S.sp;return pid===s.spy?'<div class=big>Ты шпион</div><p class=mu>Ты не знаешь место. Слушай вопросы и ответы, не выдай себя и постарайся понять, где вы.</p>':`<div class=big>Место: ${esc(s.loc)}</div><p class=mu>Один из вас шпион. Задавай вопросы так, чтобы поймать его, но не называй место прямо.</p>`}
@@ -654,13 +739,13 @@ function alNext(){const a=JSON.parse(JSON.stringify(S.al));a.ti=1-a.ti;const t=a
 function aliasHost(){const A=S.al,nm=p=>esc(S.pl[p]);
 let h=`<h1>Алиас · ходит ${TN[A.ti]}</h1><div class=chips>`+[0,1].map(i=>`<span>${TN[i]}: ${A.teams[i].map(nm).join(', ')} — <b>${A.sc[i]}</b>/30</span>`).join('')+'</div>';
 if(A.sub==='ready')h+=`<div class=big>Объясняет: ${nm(A.ex)}<br><small>Ждём, пока нажмёт «Начать» на телефоне</small></div>`;
-else if(A.sub==='play')h+=`<div class=big>Объясняет: ${nm(A.ex)}</div><div id=tm class=tm></div><p>Угадано: ${A.log.filter(x=>x.ok).length} · Пропусков: ${A.log.filter(x=>!x.ok).length}</p>`;
+else if(A.sub==='play')h+=`<div class=big>Объясняет: ${nm(A.ex)}</div><div id=tm class=tm></div><div class=bar><i id=bar></i></div><p>Угадано: ${A.log.filter(x=>x.ok).length} · Пропусков: ${A.log.filter(x=>!x.ok).length}</p>`;
 else h+='<h2>Время вышло!</h2><div class=chips>'+A.log.map(x=>`<span>${x.ok?'+':'−'} ${esc(x.w)}</span>`).join('')+'</div><button class=nx data-a=anext>Следующая команда</button>';
 return h+'<button data-a=menu>Закончить игру</button>'}
 function aliasPlayer(){const A=S.al,mine=A.teams.findIndex(t=>t.includes(pid)),ex=A.ex===pid;
 let h=`<p>${TN[mine]||''} · счёт ${A.sc[0]} : ${A.sc[1]}</p>`;
 if(A.sub==='ready')h+=ex?'<h2>Твой ход объяснять!</h2><button class=nx data-q="start">Начать (60 сек)</button>':`<h2>Объясняет: ${esc(S.pl[A.ex])}</h2><p>Ходит ${TN[A.ti]}</p>`;
-else if(A.sub==='play')h+=`<div id=tm class=tm></div>`+(ex?`<div class=big>${esc(A.word)}</div><button class=nx data-q="ok">Угадали</button><button class=opt data-q="skip">Пропуск (−1)</button>`:`<h2>${mine===A.ti?'Угадывайте вслух!':'Следи, чтобы не нарушали правила'}</h2>`);
+else if(A.sub==='play')h+=`<div id=tm class=tm></div><div class=bar><i id=bar></i></div>`+(ex?`<div class=big>${esc(A.word)}</div><button class=nx data-q="ok">Угадали</button><button class=opt data-q="skip">Пропуск (−1)</button>`:`<h2>${mine===A.ti?'Угадывайте вслух!':'Следи, чтобы не нарушали правила'}</h2>`);
 else h+='<h2>Время вышло!</h2><p>Смотри на экран</p>';
 return h}
 app.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='ans'){const b=document.querySelector('[data-a=send]');if(b)b.click()}};
